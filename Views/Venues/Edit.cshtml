@@ -1,0 +1,61 @@
+﻿@model EventEase.Models.Venue
+
+@{
+    ViewData["Title"] = "Edit Venue";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<div class="row">
+    <div class="col-md-6">
+
+        <form asp-action="Edit">
+            <input type="hidden" asp-for="VenueID" />
+
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="form-group mb-3">
+                <label asp-for="VenueName" class="form-label">Venue Name</label>
+                <input asp-for="VenueName" class="form-control" placeholder="Enter venue name" />
+                <span asp-validation-for="VenueName" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Location" class="form-label">Location</label>
+                <input asp-for="Location" class="form-control" placeholder="Enter venue location" />
+                <span asp-validation-for="Location" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Capacity" class="form-label">Capacity</label>
+                <input asp-for="Capacity" type="number" class="form-control" placeholder="Enter maximum capacity" />
+                <span asp-validation-for="Capacity" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="ImageURL" class="form-label">Venue Image URL</label>
+                <input asp-for="ImageURL" class="form-control" placeholder="Paste image URL here" />
+                <span asp-validation-for="ImageURL" class="text-danger"></span>
+
+                @if (!string.IsNullOrEmpty(Model.ImageURL))
+                {
+                    <div class="mt-2">
+                        <img src="@Model.ImageURL" alt="@Model.VenueName" class="img-thumbnail" style="max-width:200px; max-height:120px;" />
+                    </div>
+                }
+            </div>
+
+            <div class="form-group mt-3">
+                <input type="submit" value="Save Changes" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-secondary ms-2">Back</a>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,58 @@
+﻿@model EventEase.Models.Event
+
+@{
+    ViewData["Title"] = "Edit";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="@(Model.EventID == 0 ? "Create" : "Edit")">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            @* Hidden field for Edit *@
+            @if (Model.EventID != 0)
+            {
+                <input type="hidden" asp-for="EventID" />
+            }
+
+            <div class="form-group mb-3">
+                <label asp-for="EventName" class="control-label">Event Name</label>
+                <input asp-for="EventName" class="form-control" placeholder="Enter event name" />
+                <span asp-validation-for="EventName" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="EventDate" class="control-label">Event Date</label>
+                <input asp-for="EventDate" type="date" class="form-control" />
+                <span asp-validation-for="EventDate" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Description" class="control-label">Description</label>
+                <textarea asp-for="Description" class="form-control" placeholder="Enter event description"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="VenueID" class="control-label">Venue</label>
+                <select asp-for="VenueID" class="form-control" asp-items="ViewBag.VenueID">
+                    <option value="">-- Select Venue --</option>
+                </select>
+                <span asp-validation-for="VenueID" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <input type="submit" value="@(Model.EventID == 0 ? "Create Event" : "Save Changes")" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-secondary">Back</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

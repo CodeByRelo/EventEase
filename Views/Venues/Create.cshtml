@@ -1,0 +1,75 @@
+﻿@model EventEase.Models.Venue
+
+@{
+    ViewData["Title"] = "Create Venue";
+}
+
+<h1>Create Venue</h1>
+
+<h4>Add a New Venue</h4>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="VenueName" class="form-label">Venue Name</label>
+                <input asp-for="VenueName" class="form-control" placeholder="Enter venue name" />
+                <span asp-validation-for="VenueName" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Location" class="form-label">Location</label>
+                <input asp-for="Location" class="form-control" placeholder="Enter location" />
+                <span asp-validation-for="Location" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Capacity" class="form-label">Capacity</label>
+                <input asp-for="Capacity" class="form-control" placeholder="Enter maximum guests" />
+                <span asp-validation-for="Capacity" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ImageURL" class="form-label">Venue Image URL</label>
+                <input asp-for="ImageURL" class="form-control" placeholder="Paste image URL here" id="imageUrlInput" />
+                <span asp-validation-for="ImageURL" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Image Preview</label>
+                <div>
+                    <img id="imagePreview" src="#" alt="Image Preview" class="img-thumbnail" style="max-width:300px; display:none;" />
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <input type="submit" value="Create Venue" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-secondary ms-2">Back</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        const input = document.getElementById('imageUrlInput');
+        const preview = document.getElementById('imagePreview');
+
+        input.addEventListener('input', () => {
+            const url = input.value.trim();
+            if (url) {
+                preview.src = url;
+                preview.style.display = 'block';
+            } else {
+                preview.style.display = 'none';
+            }
+        });
+    </script>
+}
