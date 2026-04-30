@@ -1,5 +1,5 @@
-using Microsoft.EntityFrameworkCore;
 using EventEase.Models;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,6 +9,11 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
+
+
+// ======================= SERVICES ======================= 
+builder.Services.AddScoped<BlobService>();
+
 
 // ======================= MVC =======================
 builder.Services.AddControllersWithViews();

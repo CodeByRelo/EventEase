@@ -22,6 +22,9 @@ namespace EventEase.Controllers
         public async Task<IActionResult> Index()
         {
             var applicationDbContext = _context.Events.Include(e => e.Venue);
+
+            ViewBag.ErrorMessage = TempData["ErrorMessage"] as string;
+
             return View(await applicationDbContext.ToListAsync());
         }
 
@@ -57,12 +60,26 @@ namespace EventEase.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("EventID,EventName,EventDate,Description,VenueID")] Event @event)
         {
+            // ONLY validate if a venue is selected (Because an event can be created without a venue)
+            if (@event.VenueID != null)
+            {
+                var exists = await _context.Events
+                    .AnyAsync(e => e.VenueID == @event.VenueID
+                                && e.EventDate.Date == @event.EventDate.Date);
+
+                if (exists)
+                {
+                    ModelState.AddModelError("", "This venue is already booked for the selected date.");
+                }
+            }
+
             if (ModelState.IsValid)
             {
                 _context.Add(@event);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
+
             ViewData["VenueID"] = new SelectList(_context.Venues, "VenueID", "VenueName", @event.VenueID);
             return View(@event);
         }
@@ -94,6 +111,20 @@ namespace EventEase.Controllers
                 return NotFound();
             }
 
+            // Double booking check (exclude current event)
+            if (@event.VenueID != null)
+            {
+                var exists = await _context.Events
+                    .AnyAsync(e => e.VenueID == @event.VenueID
+                                && e.EventDate.Date == @event.EventDate.Date
+                                && e.EventID != @event.EventID);
+
+                if (exists)
+                {
+                    ModelState.AddModelError("", "This venue is already booked for the selected date.");
+                }
+            }
+
             if (ModelState.IsValid)
             {
                 try
@@ -114,6 +145,7 @@ namespace EventEase.Controllers
                 }
                 return RedirectToAction(nameof(Index));
             }
+
             ViewData["VenueID"] = new SelectList(_context.Venues, "VenueID", "VenueName", @event.VenueID);
             return View(@event);
         }
@@ -143,13 +175,23 @@ namespace EventEase.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var @event = await _context.Events.FindAsync(id);
-            if (@event != null)
+            var @event = await _context.Events
+                .Include(e => e.Bookings)
+                .FirstOrDefaultAsync(e => e.EventID == id);
+
+            if (@event == null)
+                return NotFound();
+
+            // CHECK: Are there any bookings?
+            if (@event.Bookings != null && @event.Bookings.Any())
             {
-                _context.Events.Remove(@event);
+                TempData["ErrorMessage"] = "Cannot delete event because it has active bookings.";
+                return RedirectToAction(nameof(Index));
             }
 
+            _context.Events.Remove(@event);
             await _context.SaveChangesAsync();
+
             return RedirectToAction(nameof(Index));
         }
 

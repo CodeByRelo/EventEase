@@ -16,10 +16,9 @@ namespace EventEase.Models
 
         public string Description { get; set; }
 
-        [Required]
-        public int VenueID { get; set; }
-
-        // Navigation
+        //Navigation
+        public int? VenueID { get; set; }
+        
         public Venue? Venue { get; set; }
         public ICollection<Booking>? Bookings { get; set; }
     }

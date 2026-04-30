@@ -16,14 +16,14 @@ public class ApplicationDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
-        // Optional: Configure Event → Venue relationship
+        // Event → Venue
         modelBuilder.Entity<Event>()
             .HasOne(e => e.Venue)
             .WithMany(v => v.Events)
             .HasForeignKey(e => e.VenueID)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // Configure Booking → Event relationship
+        // Booking → Event
         modelBuilder.Entity<Booking>()
             .HasOne(b => b.Event)
             .WithMany(e => e.Bookings)

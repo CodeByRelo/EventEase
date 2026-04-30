@@ -11,37 +11,39 @@
 
 <div class="row">
     <div class="col-md-6">
-        <form asp-action="Create">
+        <form asp-action="Create" enctype="multipart/form-data">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
             <div class="mb-3">
                 <label asp-for="VenueName" class="form-label">Venue Name</label>
-                <input asp-for="VenueName" class="form-control" placeholder="Enter venue name" />
+                <input asp-for="VenueName" class="form-control" />
                 <span asp-validation-for="VenueName" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
                 <label asp-for="Location" class="form-label">Location</label>
-                <input asp-for="Location" class="form-control" placeholder="Enter location" />
+                <input asp-for="Location" class="form-control" />
                 <span asp-validation-for="Location" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
                 <label asp-for="Capacity" class="form-label">Capacity</label>
-                <input asp-for="Capacity" class="form-control" placeholder="Enter maximum guests" />
+                <input asp-for="Capacity" class="form-control" />
                 <span asp-validation-for="Capacity" class="text-danger"></span>
             </div>
 
+            <!-- 🔥 FILE UPLOAD -->
             <div class="mb-3">
-                <label asp-for="ImageURL" class="form-label">Venue Image URL</label>
-                <input asp-for="ImageURL" class="form-control" placeholder="Paste image URL here" id="imageUrlInput" />
-                <span asp-validation-for="ImageURL" class="text-danger"></span>
+                <label asp-for="ImageFile" class="form-label">Upload Venue Image</label>
+                <input asp-for="ImageFile" type="file" class="form-control" accept="image/*" id="imageInput" />
+                <span asp-validation-for="ImageFile" class="text-danger"></span>
             </div>
 
+            <!-- 🔥 IMAGE PREVIEW -->
             <div class="mb-3">
                 <label class="form-label">Image Preview</label>
                 <div>
-                    <img id="imagePreview" src="#" alt="Image Preview" class="img-thumbnail" style="max-width:300px; display:none;" />
+                    <img id="imagePreview" class="img-thumbnail" style="max-width:300px; display:none;" />
                 </div>
             </div>
 
@@ -54,19 +56,24 @@
 </div>
 
 @section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
+    @await Html.PartialAsync("_ValidationScriptsPartial")
 
     <script>
-        const input = document.getElementById('imageUrlInput');
+        const input = document.getElementById('imageInput');
         const preview = document.getElementById('imagePreview');
 
-        input.addEventListener('input', () => {
-            const url = input.value.trim();
-            if (url) {
-                preview.src = url;
-                preview.style.display = 'block';
+        input.addEventListener('change', function () {
+            const file = this.files[0];
+
+            if (file) {
+                const reader = new FileReader();
+
+                reader.onload = function (e) {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+
+                reader.readAsDataURL(file);
             } else {
                 preview.style.display = 'none';
             }

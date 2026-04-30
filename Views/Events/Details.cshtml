@@ -20,11 +20,20 @@
             <dd class="col-sm-9">@Html.DisplayFor(model => model.Description)</dd>
 
             <dt class="col-sm-3">Venue</dt>
-            <dd class="col-sm-9">@Html.DisplayFor(model => model.Venue.VenueName)</dd>
+            <dd class="col-sm-9">
+                @(Model.Venue?.VenueName ?? "No venue assigned")
+            </dd>
 
             <dt class="col-sm-3">Venue Image</dt>
             <dd class="col-sm-9">
-                <img src="@Model.Venue.ImageURL" alt="Venue Image" class="img-fluid img-thumbnail" />
+                @if (Model.Venue != null && !string.IsNullOrEmpty(Model.Venue.ImageURL))
+                {
+                    <img src="@Model.Venue.ImageURL" alt="Venue Image" class="img-fluid img-thumbnail" />
+                }
+                else
+                {
+                    <span>No image available</span>
+                }
             </dd>
         </dl>
 

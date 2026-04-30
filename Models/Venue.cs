@@ -1,5 +1,5 @@
-﻿using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EventEase.Models
 {
@@ -15,7 +15,12 @@ namespace EventEase.Models
 
         public int Capacity { get; set; }
 
-        public string ImageURL { get; set; }
+        // Store the image URL in Azure
+        public string? ImageURL { get; set; }
+
+        // This property will be used only for forms, not stored in DB
+        [NotMapped]
+        public IFormFile? ImageFile { get; set; }
 
         // Navigation
         public ICollection<Event>? Events { get; set; }

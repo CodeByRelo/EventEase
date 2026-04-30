@@ -12,26 +12,43 @@
     </div>
 </div>
 
-<div class="row">
-    @foreach (var ev in Model)
-    {
-        <div class="col-md-4 mb-4">
-            <div class="card shadow-sm h-100">
-                <img src="@ev.Venue.ImageURL" class="card-img-top" alt="@ev.Venue.VenueName" style="height:200px; object-fit:cover;">
-                <div class="card-body d-flex flex-column">
-                    <h5 class="card-title">@ev.EventName</h5>
-                    <p class="card-text">
-                        <strong>Venue:</strong> @ev.Venue.VenueName<br />
-                        <strong>Date:</strong> @ev.EventDate.ToString("dddd, MMM dd yyyy")<br />
-                        <strong>Description:</strong> @ev.Description
-                    </p>
-                    <div class="mt-auto">
-                        <a asp-controller="Bookings" asp-action="Create" asp-route-EventID="@ev.EventID" class="btn btn-primary w-100">
-                            Book Now
-                        </a>
+@if (Model != null && Model.Any())
+{
+    <div class="row">
+        @foreach (var ev in Model)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-sm h-100">
+                    <!-- Venue Image with null check -->
+                    <img src="@(ev.Venue?.ImageURL ?? "/images/default.jpg")"
+                         class="card-img-top"
+                         alt="@(ev.Venue?.VenueName ?? "No Venue Assigned")"
+                         style="height:200px; object-fit:cover;">
+
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">@ev.EventName</h5>
+                        <p class="card-text">
+                            <strong>Venue:</strong> @(ev.Venue?.VenueName ?? "No Venue Assigned")<br />
+                            <strong>Date:</strong> @ev.EventDate.ToString("dddd, MMM dd yyyy")<br />
+                            <strong>Description:</strong> @ev.Description
+                        </p>
+                        <div class="mt-auto">
+                            <a asp-controller="Bookings"
+                                   asp-action="Create"
+                                   asp-route-EventID="@ev.EventID"
+                                   class="btn btn-primary w-100">
+                                Book Now
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-    }
-</div>
+        }
+    </div>
+}
+else
+{
+    <div class="alert alert-info text-center mt-4">
+        No events available at the moment.
+    </div>
+}

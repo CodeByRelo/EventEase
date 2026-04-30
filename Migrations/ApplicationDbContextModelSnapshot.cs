@@ -51,7 +51,7 @@ namespace EventEase.Migrations
 
                     b.HasIndex("EventID");
 
-                    b.ToTable("Bookings");
+                    b.ToTable("Bookings", (string)null);
                 });
 
             modelBuilder.Entity("EventEase.Models.Event", b =>
@@ -80,7 +80,7 @@ namespace EventEase.Migrations
 
                     b.HasIndex("VenueID");
 
-                    b.ToTable("Events");
+                    b.ToTable("Events", (string)null);
                 });
 
             modelBuilder.Entity("EventEase.Models.Venue", b =>
@@ -108,7 +108,7 @@ namespace EventEase.Migrations
 
                     b.HasKey("VenueID");
 
-                    b.ToTable("Venues");
+                    b.ToTable("Venues", (string)null);
                 });
 
             modelBuilder.Entity("EventEase.Models.Booking", b =>
