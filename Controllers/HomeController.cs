@@ -18,13 +18,39 @@ namespace EventEase.Controllers
         // GET: Home/Index
         public async Task<IActionResult> Index()
         {
-            // Load upcoming events with venue info
+            // Defensive check: ensure DbContext is available
+            if (_context.Events == null)
+            {
+                return Problem("Entity set 'ApplicationDbContext.Events' is null.");
+            }
+
+            // Load upcoming events (with Venue + EventType for richer UI)
             var events = await _context.Events
                 .Include(e => e.Venue)
+                .Include(e => e.EventType)
+                .Where(e => e.EventDate >= System.DateTime.Now)
                 .OrderBy(e => e.EventDate)
                 .ToListAsync();
 
             return View(events);
+        }
+
+        // Shortcut to Bookings dashboard
+        public IActionResult Bookings()
+        {
+            return RedirectToAction("DetailsView", "Bookings");
+        }
+
+        // Shortcut to Events management
+        public IActionResult ManageEvents()
+        {
+            return RedirectToAction("Index", "Events");
+        }
+
+        // Shortcut to Venues management
+        public IActionResult ManageVenues()
+        {
+            return RedirectToAction("Index", "Venues");
         }
     }
 }

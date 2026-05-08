@@ -1,53 +1,37 @@
 ﻿@model IEnumerable<EventEase.Models.Venue>
-
 @{
     ViewData["Title"] = "Venues";
 }
 
-<h1>@ViewData["Title"]</h1>
+<div class="container mt-4">
+    <h2 class="fw-bold text-primary mb-3">🏛️ Manage Venues</h2>
 
-<!-- 🚨 Display error message if any -->
-@if (!string.IsNullOrEmpty(ViewBag.ErrorMessage as string))
-{
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        @ViewBag.ErrorMessage
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-}
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <div class="alert alert-danger">@ViewBag.ErrorMessage</div>
+    }
 
-<p>
-    <a asp-action="Create" class="btn btn-primary">Create New Venue</a>
-</p>
+    <a asp-action="Create" class="btn btn-success mb-3">➕ Add New Venue</a>
 
-<table class="table table-striped table-bordered align-middle">
-    <thead class="table-dark">
-        <tr>
-            <th>Venue Name</th>
-            <th>Location</th>
-            <th>Capacity</th>
-            <th>Image</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
+    <div class="row">
         @foreach (var venue in Model)
         {
-            <tr>
-                <td>@venue.VenueName</td>
-                <td>@venue.Location</td>
-                <td>@venue.Capacity</td>
-                <td>
-                    @if (!string.IsNullOrEmpty(venue.ImageURL))
-                    {
-                        <img src="@venue.ImageURL" alt="@venue.VenueName" style="max-width:120px; max-height:80px;" class="img-thumbnail" />
-                    }
-                </td>
-                <td>
-                    <a asp-action="Edit" asp-route-id="@venue.VenueID" class="btn btn-sm btn-warning">Edit</a>
-                    <a asp-action="Details" asp-route-id="@venue.VenueID" class="btn btn-sm btn-info">Details</a>
-                    <a asp-action="Delete" asp-route-id="@venue.VenueID" class="btn btn-sm btn-danger">Delete</a>
-                </td>
-            </tr>
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-sm h-100 border-0">
+                    <img src="@venue.ImageURL" class="card-img-top" alt="@venue.VenueName" style="height:200px; object-fit:cover;" />
+                    <div class="card-body">
+                        <h5 class="card-title">@venue.VenueName</h5>
+                        <p class="card-text text-muted">
+                            <strong>Location:</strong> @venue.Location <br />
+                            <strong>Capacity:</strong> @venue.Capacity <br />
+                            <strong>Available:</strong> @(venue.Availability ? "✅ Yes" : "❌ No")
+                        </p>
+                        <a asp-action="Details" asp-route-id="@venue.VenueID" class="btn btn-sm btn-outline-info me-2">Details</a>
+                        <a asp-action="Edit" asp-route-id="@venue.VenueID" class="btn btn-sm btn-outline-warning me-2">Edit</a>
+                        <a asp-action="Delete" asp-route-id="@venue.VenueID" class="btn btn-sm btn-outline-danger">Delete</a>
+                    </div>
+                </div>
+            </div>
         }
-    </tbody>
-</table>
+    </div>
+</div>

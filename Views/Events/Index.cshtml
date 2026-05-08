@@ -1,55 +1,33 @@
 ﻿@model IEnumerable<EventEase.Models.Event>
-
 @{
     ViewData["Title"] = "Events";
 }
 
-<h1>Events</h1>
+<div class="container mt-4">
+    <h2 class="fw-bold text-primary mb-3">🎭 Manage Events</h2>
 
-<!-- 🚨 Display error message if any -->
-@if (!string.IsNullOrEmpty(ViewBag.ErrorMessage as string))
-{
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        @ViewBag.ErrorMessage
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-}
+    <a asp-action="Create" class="btn btn-success mb-3">➕ Create New Event</a>
 
-<p>
-    <a asp-action="Create" class="btn btn-primary">Create New Event</a>
-</p>
-
-<table class="table table-striped table-hover">
-    <thead class="table-dark">
-        <tr>
-            <th>Name</th>
-            <th>Date</th>
-            <th>Description</th>
-            <th>Venue</th>
-            <th>Venue Image</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
+    <div class="row">
+        @foreach (var ev in Model)
         {
-            <tr>
-                <td>@item.EventName</td>
-                <td>@item.EventDate.ToString("yyyy-MM-dd")</td>
-                <td>@item.Description</td>
-                <td>@item.Venue?.VenueName</td>
-                <td>
-                    @if (!string.IsNullOrEmpty(item.Venue?.ImageURL))
-                    {
-                        <img src="@item.Venue.ImageURL" alt="@item.Venue.VenueName" style="width:100px; height:auto;" />
-                    }
-                </td>
-                <td>
-                    <a asp-action="Edit" asp-route-id="@item.EventID" class="btn btn-sm btn-warning">Edit</a>
-                    <a asp-action="Details" asp-route-id="@item.EventID" class="btn btn-sm btn-info">Details</a>
-                    <a asp-action="Delete" asp-route-id="@item.EventID" class="btn btn-sm btn-danger">Delete</a>
-                </td>
-            </tr>
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-sm h-100 border-0">
+                    <img src="@ev.Venue?.ImageURL" class="card-img-top" alt="@ev.Venue?.VenueName" style="height:200px; object-fit:cover;" />
+                    <div class="card-body">
+                        <h5 class="card-title">@ev.EventName</h5>
+                        <p class="card-text text-muted">
+                            <strong>Date:</strong> @ev.EventDate.ToString("dd MMM yyyy") <br />
+                            <strong>Venue:</strong> @ev.Venue?.VenueName <br />
+                            <strong>Type:</strong> @ev.EventType?.EventTypeName
+                        </p>
+                        <a asp-action="Details" asp-route-id="@ev.EventID" class="btn btn-sm btn-outline-info me-2">Details</a>
+                        <a asp-action="Edit" asp-route-id="@ev.EventID" class="btn btn-sm btn-outline-warning me-2">Edit</a>
+                        <a asp-action="Delete" asp-route-id="@ev.EventID" class="btn btn-sm btn-outline-danger">Delete</a>
+                        <a asp-controller="Bookings" asp-action="Create" asp-route-eventId="@ev.EventID" class="btn btn-sm btn-outline-primary mt-2">➕ Book This Event</a>
+                    </div>
+                </div>
+            </div>
         }
-    </tbody>
-</table>
+    </div>
+</div>

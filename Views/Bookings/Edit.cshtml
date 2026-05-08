@@ -4,50 +4,29 @@
     ViewData["Title"] = "Edit Booking";
 }
 
-<h1>Edit Booking</h1>
+<div class="container mt-4">
+    <h2 class="fw-bold text-warning mb-3">✏️ Edit Booking</h2>
 
-<div class="row">
-    <div class="col-md-6">
-        <form asp-action="Edit">
-            <input type="hidden" asp-for="BookingID" />
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <form asp-action="Edit" method="post" class="card shadow-sm p-4 border-0">
+        @if (!ViewData.ModelState.IsValid && ViewData.ModelState.ErrorCount > 0)
+        {
+            <div asp-validation-summary="All" class="alert alert-danger"></div>
+        }
 
-            <div class="form-group mb-3">
-                <label asp-for="FirstName">First Name</label>
-                <input asp-for="FirstName" class="form-control" />
-                <span asp-validation-for="FirstName" class="text-danger"></span>
-            </div>
 
-            <div class="form-group mb-3">
-                <label asp-for="LastName">Last Name</label>
-                <input asp-for="LastName" class="form-control" />
-                <span asp-validation-for="LastName" class="text-danger"></span>
-            </div>
+        <input type="hidden" asp-for="BookingID" />
 
-            <div class="form-group mb-3">
-                <label asp-for="Email">Email</label>
-                <input asp-for="Email" class="form-control" type="email" />
-                <span asp-validation-for="Email" class="text-danger"></span>
-            </div>
+        <div class="mb-3">
+            <label class="form-label fw-bold">Select Event</label>
+            <select asp-for="EventID" class="form-select" asp-items="ViewBag.EventID"></select>
+        </div>
 
-            <div class="form-group mb-3">
-                <label asp-for="EventID">Event</label>
-                <select asp-for="EventID" class="form-control" asp-items="ViewBag.EventID">
-                    <option value="">-- Select Event --</option>
-                </select>
-                <span asp-validation-for="EventID" class="text-danger"></span>
-            </div>
+        <div class="mb-3">
+            <label class="form-label fw-bold">Booking Date</label>
+            <input asp-for="BookingDate" type="date" class="form-control" />
+        </div>
 
-            <div class="form-group">
-                <input type="submit" value="Save Changes" class="btn btn-primary" />
-                <a asp-action="Index" class="btn btn-secondary">Back</a>
-            </div>
-        </form>
-    </div>
+        <button type="submit" class="btn btn-success">Update Booking</button>
+        <a asp-action="DetailsView" class="btn btn-secondary">Cancel</a>
+    </form>
 </div>
-
-@section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
-}

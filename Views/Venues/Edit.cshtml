@@ -1,79 +1,47 @@
 ﻿@model EventEase.Models.Venue
-
 @{
     ViewData["Title"] = "Edit Venue";
 }
 
-<h1>@ViewData["Title"]</h1>
+<div class="container mt-4">
+    <h2 class="fw-bold text-warning mb-3">✏️ Edit Venue</h2>
 
-<div class="row">
-    <div class="col-md-6">
+    <form asp-action="Edit" method="post" enctype="multipart/form-data" class="card shadow-sm p-4 border-0">
+        @if (!ViewData.ModelState.IsValid && ViewData.ModelState.ErrorCount > 0)
+        {
+            <div asp-validation-summary="All" class="alert alert-danger"></div>
+        }
 
-        <form asp-action="Edit" enctype="multipart/form-data">
-            <input type="hidden" asp-for="VenueID" />
 
-            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <input type="hidden" asp-for="VenueID" />
 
-            <div class="mb-3">
-                <label asp-for="VenueName" class="form-label">Venue Name</label>
-                <input asp-for="VenueName" class="form-control" placeholder="Enter venue name" />
-                <span asp-validation-for="VenueName" class="text-danger"></span>
-            </div>
+        <!-- Same fields as Create -->
+        <div class="mb-3">
+            <label class="form-label fw-bold">Venue Name</label>
+            <input asp-for="VenueName" class="form-control" />
+        </div>
 
-            <div class="mb-3">
-                <label asp-for="Location" class="form-label">Location</label>
-                <input asp-for="Location" class="form-control" placeholder="Enter venue location" />
-                <span asp-validation-for="Location" class="text-danger"></span>
-            </div>
+        <div class="mb-3">
+            <label class="form-label fw-bold">Location</label>
+            <input asp-for="Location" class="form-control" />
+        </div>
 
-            <div class="mb-3">
-                <label asp-for="Capacity" class="form-label">Capacity</label>
-                <input asp-for="Capacity" type="number" class="form-control" placeholder="Enter maximum capacity" />
-                <span asp-validation-for="Capacity" class="text-danger"></span>
-            </div>
+        <div class="mb-3">
+            <label class="form-label fw-bold">Capacity</label>
+            <input asp-for="Capacity" type="number" class="form-control" />
+        </div>
 
-            <!-- 🔥 FILE UPLOAD -->
-            <div class="mb-3">
-                <label class="form-label">Upload New Venue Image</label>
-                <input type="file" name="imageFile" class="form-control" accept="image/*" id="imageInput" />
-            </div>
+        <div class="mb-3">
+            <label class="form-label fw-bold">Availability</label>
+            <input asp-for="Availability" type="checkbox" class="form-check-input" />
+        </div>
 
-            <!-- 🔥 IMAGE PREVIEW -->
-            <div class="mb-3">
-                <label class="form-label">Current Image Preview</label>
-                <div>
-                    <img id="imagePreview" class="img-thumbnail" style="max-width:300px; display:@(string.IsNullOrEmpty(Model.ImageURL) ? "none" : "block");"
-                         src="@Model.ImageURL" alt="Venue Image" />
-                </div>
-            </div>
+        <div class="mb-3">
+            <label class="form-label fw-bold">Upload New Image</label>
+            <input asp-for="ImageFile" type="file" class="form-control" />
+        </div>
 
-            <div class="mb-3">
-                <input type="submit" value="Save Changes" class="btn btn-primary" />
-                <a asp-action="Index" class="btn btn-secondary ms-2">Back</a>
-            </div>
-        </form>
-
-    </div>
+        <button type="submit" class="btn btn-success">Update Venue</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+    </form>
 </div>
-
-@section Scripts {
-    @await Html.PartialAsync("_ValidationScriptsPartial")
-
-    <script>
-        const input = document.getElementById('imageInput');
-        const preview = document.getElementById('imagePreview');
-
-        input.addEventListener('change', function () {
-            const file = this.files[0];
-
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function (e) {
-                    preview.src = e.target.result;
-                    preview.style.display = 'block';
-                };
-                reader.readAsDataURL(file);
-            }
-        });
-    </script>
-}

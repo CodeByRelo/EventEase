@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
@@ -21,29 +20,28 @@ namespace EventEase.Controllers
         // GET: Events
         public async Task<IActionResult> Index()
         {
-            var applicationDbContext = _context.Events.Include(e => e.Venue);
+            var events = _context.Events
+                .Include(e => e.Venue)
+                .Include(e => e.EventType);
 
             ViewBag.ErrorMessage = TempData["ErrorMessage"] as string;
 
-            return View(await applicationDbContext.ToListAsync());
+            return View(await events.ToListAsync());
         }
 
         // GET: Events/Details/5
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
-            {
                 return NotFound();
-            }
 
             var @event = await _context.Events
                 .Include(e => e.Venue)
-                .FirstOrDefaultAsync(m => m.EventID == id);
+                .Include(e => e.EventType)
+                .FirstOrDefaultAsync(e => e.EventID == id);
 
             if (@event == null)
-            {
                 return NotFound();
-            }
 
             return View(@event);
         }
@@ -52,20 +50,28 @@ namespace EventEase.Controllers
         public IActionResult Create()
         {
             ViewData["VenueID"] = new SelectList(_context.Venues, "VenueID", "VenueName");
+            ViewData["EventTypeID"] = new SelectList(_context.Set<EventType>(), "EventTypeID", "EventTypeName");
+
             return View();
         }
 
         // POST: Events/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("EventID,EventName,EventDate,Description,VenueID")] Event @event)
+        public async Task<IActionResult> Create([Bind("EventID,EventName,EventDate,Description,VenueID,EventTypeID")] Event @event)
         {
-            // ONLY validate if a venue is selected (Because an event can be created without a venue)
+            // Prevent past events
+            if (@event.EventDate < DateTime.Now)
+            {
+                ModelState.AddModelError("", "Event date cannot be in the past.");
+            }
+
+            // Double booking validation (same venue + same date)
             if (@event.VenueID != null)
             {
-                var exists = await _context.Events
-                    .AnyAsync(e => e.VenueID == @event.VenueID
-                                && e.EventDate.Date == @event.EventDate.Date);
+                var exists = await _context.Events.AnyAsync(e =>
+                    e.VenueID == @event.VenueID &&
+                    e.EventDate.Date == @event.EventDate.Date);
 
                 if (exists)
                 {
@@ -81,6 +87,8 @@ namespace EventEase.Controllers
             }
 
             ViewData["VenueID"] = new SelectList(_context.Venues, "VenueID", "VenueName", @event.VenueID);
+            ViewData["EventTypeID"] = new SelectList(_context.Set<EventType>(), "EventTypeID", "EventTypeName", @event.EventTypeID);
+
             return View(@event);
         }
 
@@ -88,36 +96,40 @@ namespace EventEase.Controllers
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
-            {
                 return NotFound();
-            }
 
             var @event = await _context.Events.FindAsync(id);
+
             if (@event == null)
-            {
                 return NotFound();
-            }
+
             ViewData["VenueID"] = new SelectList(_context.Venues, "VenueID", "VenueName", @event.VenueID);
+            ViewData["EventTypeID"] = new SelectList(_context.Set<EventType>(), "EventTypeID", "EventTypeName", @event.EventTypeID);
+
             return View(@event);
         }
 
         // POST: Events/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("EventID,EventName,EventDate,Description,VenueID")] Event @event)
+        public async Task<IActionResult> Edit(int id, [Bind("EventID,EventName,EventDate,Description,VenueID,EventTypeID")] Event @event)
         {
             if (id != @event.EventID)
-            {
                 return NotFound();
+
+            // Prevent past updates
+            if (@event.EventDate < DateTime.Now)
+            {
+                ModelState.AddModelError("", "Event date cannot be in the past.");
             }
 
-            // Double booking check (exclude current event)
+            // Double booking validation (exclude current event)
             if (@event.VenueID != null)
             {
-                var exists = await _context.Events
-                    .AnyAsync(e => e.VenueID == @event.VenueID
-                                && e.EventDate.Date == @event.EventDate.Date
-                                && e.EventID != @event.EventID);
+                var exists = await _context.Events.AnyAsync(e =>
+                    e.VenueID == @event.VenueID &&
+                    e.EventDate.Date == @event.EventDate.Date &&
+                    e.EventID != @event.EventID);
 
                 if (exists)
                 {
@@ -135,18 +147,17 @@ namespace EventEase.Controllers
                 catch (DbUpdateConcurrencyException)
                 {
                     if (!EventExists(@event.EventID))
-                    {
                         return NotFound();
-                    }
                     else
-                    {
                         throw;
-                    }
                 }
+
                 return RedirectToAction(nameof(Index));
             }
 
             ViewData["VenueID"] = new SelectList(_context.Venues, "VenueID", "VenueName", @event.VenueID);
+            ViewData["EventTypeID"] = new SelectList(_context.Set<EventType>(), "EventTypeID", "EventTypeName", @event.EventTypeID);
+
             return View(@event);
         }
 
@@ -154,18 +165,15 @@ namespace EventEase.Controllers
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
-            {
                 return NotFound();
-            }
 
             var @event = await _context.Events
                 .Include(e => e.Venue)
-                .FirstOrDefaultAsync(m => m.EventID == id);
+                .Include(e => e.Bookings)
+                .FirstOrDefaultAsync(e => e.EventID == id);
 
             if (@event == null)
-            {
                 return NotFound();
-            }
 
             return View(@event);
         }
@@ -182,7 +190,7 @@ namespace EventEase.Controllers
             if (@event == null)
                 return NotFound();
 
-            // CHECK: Are there any bookings?
+            // Prevent deletion if bookings exist
             if (@event.Bookings != null && @event.Bookings.Any())
             {
                 TempData["ErrorMessage"] = "Cannot delete event because it has active bookings.";

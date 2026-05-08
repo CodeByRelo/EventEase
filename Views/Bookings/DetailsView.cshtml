@@ -1,0 +1,65 @@
+﻿@model IEnumerable<EventEase.Models.BookingDetailsViewModel>
+@{
+    ViewData["Title"] = "Manage Bookings";
+}
+
+<div class="container mt-4">
+    <h2 class="fw-bold text-primary mb-3">📅 Manage Bookings</h2>
+
+    <!-- Search Bar -->
+    <form asp-action="DetailsView" method="get" class="d-flex mb-4">
+        <input type="text" name="searchString" class="form-control me-2"
+               placeholder="Search by Event or Booking ID..." />
+        <button type="submit" class="btn btn-outline-primary">Search</button>
+    </form>
+
+    <!-- Error Messages -->
+    @if (!ViewData.ModelState.IsValid && ViewData.ModelState.ErrorCount > 0)
+    {
+        <div class="alert alert-warning">
+            @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+            {
+                <p>@error.ErrorMessage</p>
+            }
+        </div>
+    }
+
+
+    <!-- Booking Cards -->
+    <div class="row">
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var booking in Model)
+            {
+                <div class="col-md-4 mb-4">
+                    <div class="card shadow-sm h-100 border-0">
+                        <img src="@booking.ImageURL" class="card-img-top" alt="@booking.VenueName"
+                             style="height:200px; object-fit:cover;" />
+                        <div class="card-body">
+                            <h5 class="card-title text-dark">@booking.EventName</h5>
+                            <p class="card-text text-muted">
+                                <strong>Venue:</strong> @booking.VenueName <br />
+                                <strong>Date:</strong> @booking.EventDate.ToString("dd MMM yyyy") <br />
+                                <strong>Location:</strong> @booking.Location <br />
+                                <strong>Capacity:</strong> @booking.Capacity
+                            </p>
+                            <a asp-action="Edit" asp-route-id="@booking.BookingID"
+                               class="btn btn-sm btn-outline-success me-2">Edit</a>
+                            <a asp-action="Delete" asp-route-id="@booking.BookingID"
+                               class="btn btn-sm btn-outline-danger">Delete</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <!-- Fallback if no bookings at all -->
+            <div class="col-12">
+                <div class="alert alert-info">
+                    No bookings available to display.
+                </div>
+            </div>
+        }
+    </div>
+</div>
